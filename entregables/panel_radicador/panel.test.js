@@ -574,7 +574,7 @@ test('spread solo mora = (tope − (TI + 4)) / (TI + 4) redondeado a 0,0005: cua
   assert.equal(api.tasaMora(16.2), 20.2);
 });
 
-test('sin tasa de usura del mes no se puede radicar; con usura, la tasa cliente no puede superar el tope', () => {
+test('sin tasa de usura del mes no se puede radicar; si la tasa cliente supera el tope solo avisa en amarillo (30-nov-2026)', () => {
   const { api, els } = cargarPanel();
   els.c_tasa_inv.value = '16';
   api.setEmisorRiesgo({ diasMora: 0, anticipoPactado: 95, plazoPactado: 120, cupoDisponible: 1e12 });
@@ -587,7 +587,8 @@ test('sin tasa de usura del mes no se puede radicar; con usura, la tasa cliente 
   api.setUsura({ mes: '2026-01', usuraEA: 25, topeEA: 24.95 });
   assert.equal(api.pintar_validaciones(plazo), 1, 'usura de otro mes no sirve');
   api.setUsura({ mes: api.mesActual(), usuraEA: 10, topeEA: 9.95 });
-  assert.ok(api.pintar_validaciones(plazo) >= 1, 'tasa cliente por encima del tope bloquea');
+  assert.equal(api.pintar_validaciones(plazo), 0, 'tasa cliente por encima del tope ya no bloquea');
+  assert.ok(els.caja_validaciones.innerHTML.includes('pv_val_avi'), 'se muestra como aviso amarillo');
   assert.ok(els.caja_validaciones.innerHTML.includes('supera el tope de usura Plataform'));
 });
 
@@ -652,5 +653,5 @@ test('correo del cliente: opcional; si se digita debe estar bien escrito y va en
 test('index.html llegó idéntico al probado (huella SHA-256)', () => {
   const contenido = leerHtml().replace(/\r\n/g, '\n').replace(/\s+$/, '');
   const huella = require('node:crypto').createHash('sha256').update(contenido).digest('hex');
-  assert.equal(huella, '5f5eb3aa10ec3d73d17932b96005c28bc1914e74e59f36cf33d16c3268947ad9');
+  assert.equal(huella, '094cdc1a48586a8242a823e7df43809c5d07722c15e523d2c56891dec5820723');
 });

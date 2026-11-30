@@ -1013,7 +1013,8 @@ function calcularAvisos(plazo, soloIo){
     if(deContado.length){ avisos.push(["mal", etiqueta + ": " + deContado.length + (deContado.length === 1 ? " factura es" : " facturas son") + " de contado (" + deContado.map(function(f){ return f.folio; }).join(", ") + "); quítalas, no se radican."]); }
     else if(usuraVigente()){
       var lq = liquidar(operacion, io, plazo);
-      if(lq.tasaClienteEA * 100 > usuraMes.topeEA + 1e-9){ avisos.push(["mal", etiqueta + ": la tasa cliente " + pct(lq.tasaClienteEA) + " E.A. supera el tope de usura Plataform (" + usuraMes.topeEA.toLocaleString("es-CO") + "%)."]); }
+      // Álvaro y Jhosep (30-nov-2026): superar el tope de usura no bloquea; es aviso amarillo y queda resaltado en la nota para Karen.
+      if(lq.tasaClienteEA * 100 > usuraMes.topeEA + 1e-9){ avisos.push(["avi", etiqueta + ": la tasa cliente " + pct(lq.tasaClienteEA) + " E.A. supera el tope de usura Plataform (" + usuraMes.topeEA.toLocaleString("es-CO") + "%). No bloquea: queda resaltado en la nota de HubSpot para validar con el cliente."]); }
     }
     if(!hayDato(operacion.cupoDisponible)){ avisos.push(["na", etiqueta + ": cupo del pagador sin dato en el mapeo, no se valida."]); }
     else if(total > operacion.cupoDisponible){ avisos.push(["mal", etiqueta + ": supera el cupo disponible del pagador en " + pesos(total - operacion.cupoDisponible) + "."]); }

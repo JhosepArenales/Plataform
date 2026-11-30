@@ -220,6 +220,7 @@ const retTxt = r => {
 const tipoOpTxt = /^factoring$/i.test(String(n.tipoOperacion || '').trim()) ? 'Factoring por endoso'
   : (n.tipoOperacion ? esc(n.tipoOperacion) + ' (modalidad por definir)' : 'sin dato');
 // Si el comercial usó un anticipo menor al aprobado por Riesgo, queda escrito en la nota (Jenny, 24-nov-2026).
+const superaUsura = (l, k) => isFinite(aNum(l.tasaGlobalEA)) && isFinite(aNum(k.topeUsuraEA)) && aNum(l.tasaGlobalEA) * 100 > aNum(k.topeUsuraEA) + 1e-9;
 const anticipoVsRiesgo = k => {
   const a = aNum(k.anticipoPct), m = aNum(k.anticipoMaximoAprobado);
   if (!isFinite(m)) return ' (aprobado por Riesgo: sin dato)';
@@ -253,6 +254,9 @@ const bloques = ops.map((o, i) => {
     '<br>Retenciones: ' + retTxt(k.retenciones) + (isFinite(aNum(l.totalRetenciones)) ? ' · Total ' + pesos(l.totalRetenciones) : '') +
     '<br>% Spread rent. solo mora: ' + (isFinite(aNum(k.spreadSoloMora)) ? aNum(k.spreadSoloMora).toFixed(2) : 'sin dato') +
       (isFinite(aNum(k.usuraEA)) ? ' (usura ' + esc(k.mesUsura || '') + ': ' + pctTxt(aNum(k.usuraEA), 2) + ', tope Plataform ' + pctTxt(aNum(k.topeUsuraEA), 2) + ')' : '') +
+    // Tasa cliente por encima del tope de usura (Álvaro y Jhosep, 30-nov-2026): el panel ya no bloquea, solo avisa;
+    // queda resaltado en la nota para que Karen lo valide.
+    (superaUsura(l, k) ? '<br><strong>TASA CLIENTE POR ENCIMA DEL TOPE DE USURA: ' + pctTxt(aNum(l.tasaGlobalEA) * 100, 2) + ' E.A. (tope Plataform ' + pctTxt(aNum(k.topeUsuraEA), 2) + '). Validar con el cliente.</strong>' : '') +
     (subioFee(k) ? '<br><strong>AUMENTO DE FEE</strong>' : '') + '</p>' +
     tablaFacturas(o, k);
 });
